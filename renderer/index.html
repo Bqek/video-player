@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>视频播放器</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- 自定义标题栏 -->
+  <div class="titlebar">
+    <span class="titlebar-title">BPlayer</span>
+    
+    <!-- 控制按钮组 -->
+    <div class="titlebar-controls-group">
+      <!-- 窗口置顶 -->
+      <button class="titlebar-control-btn" id="always-on-top-btn" title="窗口置顶">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2L12 12M12 2L8 6M12 2L16 6"></path>
+          <path d="M5 12L19 12"></path>
+          <rect x="4" y="16" width="16" height="6" rx="1"></rect>
+        </svg>
+      </button>
+
+      <!-- 播放速度 -->
+      <div class="speed-dropdown">
+        <button class="titlebar-control-btn" id="speed-btn" title="播放速度">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+          <span id="speed-label">1.0x</span>
+        </button>
+        <div class="speed-menu" id="speed-menu">
+          <button class="speed-option" data-speed="0.5">0.5x</button>
+          <button class="speed-option" data-speed="0.75">0.75x</button>
+          <button class="speed-option active" data-speed="1.0">1.0x</button>
+          <button class="speed-option" data-speed="1.25">1.25x</button>
+          <button class="speed-option" data-speed="1.5">1.5x</button>
+          <button class="speed-option" data-speed="2.0">2.0x</button>
+        </div>
+      </div>
+
+      <!-- 透明度 -->
+      <div class="opacity-control">
+        <button class="titlebar-control-btn" id="opacity-btn" title="透明度">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span id="opacity-label">100%</span>
+        </button>
+        <div class="opacity-slider-container" id="opacity-slider-container">
+          <input type="range" class="opacity-slider" id="opacity-slider" min="30" max="100" value="100">
+        </div>
+      </div>
+    </div>
+
+    <!-- 窗口控制按钮 -->
+    <div class="titlebar-window-controls">
+      <button class="titlebar-button" id="minimize-btn" title="最小化">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <line x1="0" y1="6" x2="12" y2="6" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <button class="titlebar-button" id="maximize-btn" title="最大化">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <rect x="1" y="1" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+      <button class="titlebar-button close-btn" id="close-btn" title="关闭">
+        <svg width="12" height="12" viewBox="0 0 12 12">
+          <line x1="1" y1="1" x2="11" y2="11" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="11" y1="1" x2="1" y2="11" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="main-content">
+    <!-- 未选择视频时的欢迎界面 -->
+    <div class="welcome-screen" id="welcome-screen">
+      <div class="welcome-content">
+        <button class="welcome-button" id="welcome-select-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+            <polyline points="13 2 13 9 20 9"></polyline>
+          </svg>
+          选择视频
+        </button>
+      </div>
+    </div>
+
+    <!-- 视频播放器 -->
+    <div class="video-container hidden" id="video-container">
+      <video id="video-player" class="video-player"></video>
+      
+      <!-- 视频中心播放控制 -->
+      <div class="video-overlay" id="video-overlay">
+        <button class="center-play-btn" id="center-play-btn">
+          <svg class="play-icon" width="60" height="60" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+          </svg>
+          <svg class="pause-icon hidden" width="60" height="60" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16"></rect>
+            <rect x="14" y="4" width="4" height="16"></rect>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="progress-overlay">
+        <div class="progress-row">
+          <button class="progress-play-btn" id="progress-play-btn">
+            <svg class="play-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <svg class="pause-icon hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="4" width="4" height="16"></rect>
+              <rect x="14" y="4" width="4" height="16"></rect>
+            </svg>
+          </button>
+          <span class="time-current" id="current-time">0:00</span>
+          <input type="range" class="progress-bar" id="progress-bar" min="0" max="100" value="0">
+          <span class="time-duration" id="duration">0:00</span>
+          <div class="volume-wrapper">
+            <button class="volume-btn" id="volume-btn">
+              <svg class="volume-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              </svg>
+              <svg class="mute-icon hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <div class="volume-popup" id="volume-popup">
+              <input type="range" class="volume-slider" id="volume-slider" min="0" max="100" value="100" orient="vertical">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
